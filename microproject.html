@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>StackMaster</title>
+
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial;
+
+      /* FSD aesthetic background */
+      background: url("https://images.unsplash.com/photo-1518770660439-4636190af475") no-repeat center center/cover;
+
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    /* Dark overlay for readability */
+    body::before {
+      content: "";
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      background: rgba(10, 0, 30, 0.75);
+      z-index: 0;
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      width: 420px;
+      text-align: center;
+
+      background: rgba(255,255,255,0.1);
+      padding: 25px;
+      border-radius: 20px;
+      backdrop-filter: blur(10px);
+      color: white;
+    }
+
+    /* TITLE */
+    #title {
+      color: #00e5ff;
+      margin-bottom: 15px;
+      font-size: 28px;
+      font-weight: bold;
+    }
+
+    input {
+      width: 90%;
+      padding: 10px;
+      margin: 10px;
+      border-radius: 8px;
+      border: none;
+    }
+
+    button {
+      padding: 12px;
+      margin: 10px;
+      width: 95%;
+      border: none;
+      border-radius: 25px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+
+    /* Buttons */
+    .login-btn {
+      background: orange;
+      color: black;
+    }
+
+    .next-btn {
+      background: #00c853;
+      color: white;
+    }
+
+    .submit-btn {
+      background: #9c27b0;
+      color: white;
+    }
+
+    #quiz {
+      display: none;
+    }
+
+    /* Options */
+    #options button {
+      background: transparent;
+      border: 2px solid white;
+      color: orange;
+    }
+
+    #options button:hover {
+      background: orange;
+      color: black;
+    }
+
+    /* Selected option */
+    .selected {
+      background: orange !important;
+      color: black !important;
+    }
+
+    #result {
+      font-size: 20px;
+      color: #ffd700;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <!-- TITLE -->
+  <h1 id="title">FSD Quiz System</h1>
+
+  <!-- LOGIN -->
+  <div id="login">
+    <h2>Login</h2>
+    <input type="email" id="email" placeholder="Enter Email" />
+    <input type="password" id="password" placeholder="Enter Password" />
+    <button class="login-btn" onclick="login()">Login</button>
+  </div>
+
+  <!-- QUIZ -->
+  <div id="quiz">
+    <h3 id="welcome"></h3>
+    <h2 id="question"></h2>
+    <div id="options"></div>
+
+    <button class="next-btn" id="nextBtn" onclick="nextQuestion()">Next</button>
+    <button class="submit-btn" id="submitBtn" onclick="submitQuiz()" style="display:none;">Submit</button>
+  </div>
+
+</div>
+
+<script>
+  // LOGIN FUNCTION (accept any email/password)
+  function login() {
+    let email = document.getElementById("email").value.trim();
+    let pass = document.getElementById("password").value.trim();
+
+    if (email === "" || pass === "") {
+      alert("Please fill all fields!");
+      return;
+    }
+
+    if (!email.includes("@")) {
+      alert("Enter valid email!");
+      return;
+    }
+
+    let name = email.split("@")[0];
+    document.getElementById("welcome").innerText = "Welcome, " + name;
+
+    document.getElementById("login").style.display = "none";
+    document.getElementById("quiz").style.display = "block";
+
+    loadQuestion();
+  }
+
+  // FSD QUESTIONS
+  const questions = [
+    {
+      question: "What does FSD stand for?",
+      options: ["Full Stack Development", "Fast System Design", "Frontend Style Design", "File System Data"],
+      answer: "Full Stack Development"
+    },
+    {
+      question: "Which language is used for frontend?",
+      options: ["Python", "JavaScript", "C++", "Java"],
+      answer: "JavaScript"
+    },
+    {
+      question: "Which framework is used in backend Node.js?",
+      options: ["React", "Angular", "Express", "Vue"],
+      answer: "Express"
+    },
+    {
+      question: "Which database is used in MERN stack?",
+      options: ["MySQL", "MongoDB", "Oracle", "SQLite"],
+      answer: "MongoDB"
+    },
+    {
+      question: "What is React mainly used for?",
+      options: ["Database", "UI Development", "Networking", "Security"],
+      answer: "UI Development"
+    }
+  ];
+
+  let currentIndex = 0;
+  let score = 0;
+  let selectedAnswer = null;
+
+  function loadQuestion() {
+    const q = questions[currentIndex];
+    selectedAnswer = null;
+
+    document.getElementById("question").innerText = q.question;
+
+    const optionsDiv = document.getElementById("options");
+    optionsDiv.innerHTML = "";
+
+    q.options.forEach(option => {
+      const btn = document.createElement("button");
+      btn.innerText = option;
+
+      btn.onclick = () => {
+        selectedAnswer = option;
+
+        document.querySelectorAll("#options button")
+          .forEach(b => b.classList.remove("selected"));
+
+        btn.classList.add("selected");
+      };
+
+      optionsDiv.appendChild(btn);
+    });
+
+    if (currentIndex === questions.length - 1) {
+      document.getElementById("nextBtn").style.display = "none";
+      document.getElementById("submitBtn").style.display = "block";
+    }
+  }
+
+  function nextQuestion() {
+    if (!selectedAnswer) {
+      alert("Select an option!");
+      return;
+    }
+
+    if (selectedAnswer === questions[currentIndex].answer) {
+      score++;
+    }
+
+    currentIndex++;
+    loadQuestion();
+  }
+
+  function submitQuiz() {
+    if (!selectedAnswer) {
+      alert("Select an option!");
+      return;
+    }
+
+    if (selectedAnswer === questions[currentIndex].answer) {
+      score++;
+    }
+
+    document.getElementById("quiz").innerHTML = `
+      <h2>Quiz Completed</h2>
+      <p id="result">Your Score: ${score} / ${questions.length}</p>
+    `;
+  }
+</script>
+
+</body>
+</html>
